@@ -1,0 +1,27 @@
+name: Extract Movie Pulse Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract website
+        run: |
+          unzip -o movie-pulse-github-upload.zip -d .
+          rm movie-pulse-github-upload.zip
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Movie Pulse website"
+          git push
