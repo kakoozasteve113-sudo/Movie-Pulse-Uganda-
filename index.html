@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  MOVIE PULSE UGANDA - quick edits (use your editor's search):
+  DEFAULT_MOVIES  = movie list everyone sees
+  PASSES          = plan names, periods and prices
+  WHATSAPP        = your WhatsApp number
+  DEV_EMAIL       = developer account
+  --red:          = main red color
+-->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Pulse Uganda — The Land of Movies</title>
+  <style>
+    :root {
+      --bg: #08080a;
+      --bg-card: #121216;
+      --bg-elevated: #1a1a20;
+      --border: #24242c;
+      --red: #e50914;
+      --red-hover: #f6121d;
+      --text: #ffffff;
+      --muted: #9a9aa6;
+      --gold: #f5b301;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding-bottom: 84px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #16161b;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #141418;
+      border: 1px solid #2b2b34;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #20d6d6;
+      letter-spacing: -0.5px;
+    }
+    .brand-name {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
+    .brand-name span { color: var(--red); }
+    .brand-sub {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-action {
+      background: transparent;
+      border: none;
+      color: #e4e4ec;
+      cursor: pointer;
+      padding: 6px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      background: var(--red);
+      border-radius: 50%;
+    }
+    .btn-signin {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.4px;
+    }
+    .btn-signin:hover { background: var(--red-hover); }
+
+    /* Search Drawer */
+    .search-bar-wrap {
+      display: none;
+      padding: 10px 16px;
+      background: #0e0e12;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-bar-wrap.open { display: block; }
+    .search-input {
+      width: 100%;
+      background: #17171d;
+      border: 1px solid #2b2b36;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      min-height: 410px;
+      padding: 28px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-size: cover;
+      background-position: center top;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(0deg, #08080a 4%, rgba(8,8,10,0.65) 45%, rgba(8,8,10,0.25) 100%),
+        linear-gradient(90deg, rgba(8,8,10,0.92) 10%, rgba(8,8,10,0.2) 100%);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+    }
+    .pill-new {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 6vw, 44px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.04;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .hero-meta {
+      font-size: 13px;
+      color: #e4e4ec;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .hero-meta .star { color: var(--gold); font-weight: 700; }
+    .hero-brand {
+      font-size: 12px;
+      color: var(--red);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-watch {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-list {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero-dots {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 22px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #4b4b55;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .dot.active {
+      width: 24px;
+      background: var(--red);
+    }
+
+    /* Section Headers & Horizontal Rows */
+    .section {
+      padding: 18px 16px 6px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .see-more {
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .row-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .row-scroll::-webkit-scrollbar { display: none; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 12px;
+    }
+
+    /* Poster Card */
+    .poster-card {
+      flex: 0 0 124px;
+      cursor: pointer;
+      position: relative;
+    }
+    .grid-3 .poster-card { flex: unset; width: 100%; }
+    .poster-img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(155deg, #272730, #101014);
+      border: 1px solid #23232c;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px;
+      background-size: cover;
+      background-position: center;
+    }
+    .badge-vj {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(12,12,15,0.88);
+      color: #ff6b6b;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      border: 1px solid rgba(229,9,20,0.3);
+    }
+    .badge-rating {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(12,12,15,0.88);
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .badge-series {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: var(--red);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .poster-title-overlay {
+      font-size: 13px;
+      font-weight: 900;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+      line-height: 1.15;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Filter View */
+    .filter-tabs {
+      display: flex;
+      background: #141418;
+      margin: 14px 16px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .filter-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .filter-tab.active {
+      color: #fff;
+      border-bottom-color: var(--red);
+      background: #1b1b22;
+    }
+    .vj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .vj-tile {
+      background: #141418;
+      border: 1px solid #24242e;
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .vj-tile:hover, .vj-tile.active {
+      border-color: var(--red);
+      background: rgba(229,9,20,0.12);
+    }
+
+    /* Sign In View */
+    .auth-card {
+      max-width: 420px;
+      margin: 22px auto;
+      padding: 24px 18px;
+      background: #101014;
+      border: 1px solid #23232c;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .auth-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: rgba(229,9,20,0.14);
+      border: 1px solid rgba(229,9,20,0.4);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+    }
+    .auth-tabs {
+      display: flex;
+      background: #18181f;
+      border-radius: 10px;
+      padding: 4px;
+      margin: 18px 0;
+    }
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--red);
+      color: #fff;
+    }
+    .field-label {
+      display: block;
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 12px 0 6px;
+      letter-spacing: 0.6px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      background: #17171e;
+      border: 1px solid #2a2a35;
+      color: #fff;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .btn-full-red {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    /* Floating Add Movie Button */
+    .fab-add {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 60;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(229,9,20,0.45);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #0d0d11;
+      border-top: 1px solid #1f1f26;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 10px;
+    }
+    .bnav-item {
+      background: none;
+      border: none;
+      color: #9a9aa6;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .bnav-item span.ico { font-size: 18px; }
+    .bnav-item.active { color: var(--red); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.84);
+      z-index: 120;
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #121216;
+      border: 1px solid #282834;
+      border-radius: 16px;
+      overflow: hidden;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #22222b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+    }
+    .modal-body { padding: 16px 18px; }
+    .close-x {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1c24;
+      border: 1px solid var(--red);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+    }
+
+    /* ===== Upgrade ===== */
+    .lights{display:flex;justify-content:space-around;border-top:1px solid #444;height:12px}
+    .lights i{width:7px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px currentColor;color:var(--red);animation:tw 1.6s infinite alternate}
+    .lights i:nth-child(3n+2){background:var(--gold);color:var(--gold);animation-delay:.5s}
+    .lights i:nth-child(3n){background:#22c55e;color:#22c55e;animation-delay:1s}
+    @keyframes tw{to{opacity:.35}}
+    .flake{position:fixed;top:-20px;pointer-events:none;z-index:40;opacity:.6;animation:fall linear infinite}
+    @keyframes fall{to{transform:translateY(105vh)}}
+    @media (prefers-reduced-motion:reduce){.flake{display:none}.lights i{animation:none}}
+    .menu{display:none;position:absolute;top:100%;right:10px;width:min(300px,calc(100% - 20px));max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid var(--red)!important;background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px}
+    .menu.open{display:block}
+    .menu button,.row,.page-foot button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;font:inherit;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+    #genreBtn{display:flex;justify-content:space-between;align-items:center}
+    #genreSign{color:var(--red);font-size:22px;line-height:18px}
+    #genreList{display:none;background:var(--bg-card)}#genreList.open{display:block}
+    #genreList button{padding-left:32px}
+    .menu button:hover,.menu button:focus-visible{color:var(--red)}
+    .menu .extra{border-top:2px solid var(--border)}
+    .box{margin:0 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px}
+    .box summary{padding:14px 16px;cursor:pointer;font-weight:700;font-size:14px}
+    .box p{padding:0 16px 14px;color:var(--muted);font-size:13px;line-height:1.5}
+    .plans{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 16px 14px}
+    .plans button,.google{background:var(--bg-card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:14px 4px;font-weight:700;cursor:pointer}
+    .google{width:100%;background:#fff;color:#111;margin:12px 0 4px;padding:12px}
+    .page-foot{margin-top:28px;padding:16px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+    .page-foot button{color:var(--muted);padding:9px 0;border:0}
+    .wa{position:fixed;left:14px;bottom:92px;width:48px;height:48px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-size:24px;text-decoration:none;z-index:45}
+    @media (max-width:420px){.brand-sub{display:none}.btn-signin{padding:7px 8px;font-size:11px}.header-actions{gap:6px}}
+    .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:12px 0}
+    .or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+    .phone{display:flex;align-items:center;gap:8px}.phone span{white-space:nowrap;font-size:14px}.phone input{flex:1;min-width:0}
+    .eye{position:relative}.eye input{padding-right:46px}
+    .eye button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--text);font-size:18px;padding:6px;cursor:pointer;opacity:.6}
+    .eye button.on{opacity:1}
+    .signup label.field-label::before{content:"— ";color:var(--red)}
+    .swap{font-size:13px;color:var(--muted);margin-top:14px}.swap a,.signup a{color:var(--red)}
+    #rate{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+    #rate[hidden]{display:none}
+    .rate-card{width:100%;max-width:360px;max-height:90vh;overflow:auto;background:var(--bg-elevated);border:1px solid var(--border);border-top:3px solid var(--red);border-radius:14px;padding:18px;text-align:center}
+    #stars button{background:none;border:0;font-size:36px;color:#555;cursor:pointer;padding:2px}
+    #stars button.on{color:var(--gold)}
+    #comment{width:100%;box-sizing:border-box;margin:10px 0;background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font:inherit}
+    #skip{background:none;border:0;color:var(--muted);margin-top:10px;cursor:pointer}
+    #reviews p{font-size:13px;text-align:left;border-top:1px solid var(--border);padding-top:8px;margin-top:8px}
+    /* ===== Cleaner interface ===== */
+    body{background:#000}
+    svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+    header .icon-action{background:none;border:0;color:#9aa4b8;width:36px;height:40px;padding:0}
+    header .btn-signin{display:flex;align-items:center;gap:6px;border-radius:14px;padding:10px 12px;box-shadow:0 4px 16px rgba(229,9,20,.45)}
+    .btn-signin svg.i{width:18px;height:18px}
+    .bottom-nav svg.i{display:block;margin:0 auto 4px}
+    .bnav-item{color:#9aa4b8}.bnav-item.active{color:var(--red)}
+    .section-head h2{font-size:21px;font-weight:800;text-transform:none}
+    .see-more{color:var(--red);font-size:15px;font-weight:700}
+    .row-scroll .poster-card{flex:0 0 37vw;max-width:180px}
+    .row-scroll .poster-img{width:100%;height:auto;aspect-ratio:2/3}
+    .poster-img{border-radius:14px;border:1px solid #26262d}
+    .badge-vj{top:8px;left:8px;background:#1d0507;color:var(--red);border:1px solid #5c0d12;border-radius:8px;padding:4px 8px;font-weight:800;text-transform:uppercase}
+    .badge-rating,.card-sub{display:none}
+    .card-title{font-size:14px;margin-top:10px}
+    .wa svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2}
+    .ac{margin:14px 16px;padding:18px;background:#0e0e11;border:1px solid var(--border);border-radius:20px}
+    .ac h3{margin-bottom:10px}.ac p{color:var(--muted);font-size:13px;line-height:1.6}
+    .avatar{width:80px;height:80px;margin:0 auto 12px;border-radius:18px;background:var(--red);display:grid;place-items:center;font-size:30px;font-weight:800}
+    .tag{display:inline-block;background:#1d0507;color:var(--red);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
+    .ac-row{display:block;width:100%;text-align:left;background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:10px;font-weight:700;cursor:pointer}
+    .ac-row small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+    .ac .field-input{margin-bottom:10px}
+    #signOut{margin:0 16px;background:#1d0507;color:#ff6b72;border:1px solid #5c0d12;border-radius:14px;padding:14px 20px;font-weight:700;cursor:pointer}
+    #plans{display:block;padding:0 16px}
+    .vip{text-align:center;padding:0 8px 8px}.vip h2{font-size:26px;margin:12px 0 8px}.vip p{color:var(--muted);font-size:14px;line-height:1.5}
+    #plans .pass{position:relative;display:block;width:100%;text-align:left;background:#0e0e11;border:1px solid var(--border);border-radius:20px;padding:22px 20px 16px;margin-top:24px}
+    #plans .pass.on{border-color:var(--red);box-shadow:0 6px 24px rgba(229,9,20,.35)}
+    .flag{position:absolute;top:-12px;right:18px;background:var(--red);color:#fff;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:800}
+    .dot{float:right;width:24px;height:24px;border-radius:50%;border:2px solid #444;text-align:center;line-height:24px}
+    .on .dot{background:var(--red);border-color:var(--red)}.on .dot::after{content:"✓"}
+    .price{display:block;font-size:28px;font-weight:800;margin:14px 0}.price small,.pass li{color:var(--muted);font-size:13px;font-weight:400}
+    .pass ul{list-style:none;padding:0;line-height:2.1}.pass li::before{content:"✓  ";color:#22c55e}
+    .chosen{margin-top:20px;padding:18px;text-align:center;background:var(--bg-card);border:1px solid var(--border);border-radius:20px}
+    .chosen b{color:var(--red)}
+    #dHero{position:relative;height:300px;background-size:cover;background-position:center}
+    #dHero::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000)}
+    .round{position:absolute;top:16px;left:16px;z-index:2;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.65);border:1px solid var(--border);color:#fff;font-size:22px}
+    .round.heart{left:auto;right:16px}
+    .dt{padding:0 16px}.dt h1{font-size:30px}.dt>p{margin:12px 0;line-height:1.7;color:#c9c9d2}
+    .chip{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
+    .dbtns{display:flex;gap:10px;margin-top:10px}.dbtns button{border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer}
+    .dbtns .btn-full-red{flex:1;background:var(--red);margin:0;width:auto}
+    .dbtns .heart.on,.round.heart.on{color:var(--red)}
+    body:not(.dev) .fab-add, body:not(.dev) [onclick^="openAddModal"]{display:none!important}
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand" onclick="switchView('home')">
+      <div class="brand-badge">MP</div>
+      <div>
+        <div class="brand-name">MOVIE <span>PULSE</span></div>
+        <div class="brand-sub">The Land of Movies</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-action" onclick="toggleSearch()" title="Search">🔍</button>
+      <button class="icon-action" onclick="switchView('home');setTimeout(()=>el('uploads').scrollIntoView(),300)" title="Notifications">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <button class="btn-signin" onclick="switchView('signin')">👤 SIGN IN</button>
+      <button class="icon-action" id="menuBtn" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+    </div>
+    <nav class="menu" id="menu">
+      <button onclick="go('home')">Home</button>
+      <button onclick="go('movies')">Movies</button>
+      <button onclick="go('series')">Series</button>
+      <button id="genreBtn" aria-expanded="false" onclick="toggleGenres()">Genres <b id="genreSign">+</b></button>
+      <div id="genreList"></div>
+      <button onclick="go('mylist')">My List</button>
+      <button onclick="go('plans')">Subscribe</button>
+    </nav>
+  </header>
+  <div class="lights" id="lights"></div>
+
+  <div class="search-bar-wrap" id="searchWrap">
+    <input class="search-input" id="searchInput" type="text" placeholder="Search movies, series, or VJ..." oninput="renderAll()" />
+  </div>
+
+  <!-- HOME VIEW -->
+  <section class="view active" id="view-home">
+    <div class="hero" id="heroBanner">
+      <div class="hero-inner">
+        <div class="pill-new">NEW RELEASE</div>
+        <h1 id="heroTitle">Shadow Protocol</h1>
+        <div class="hero-meta">
+          <span class="star" id="heroRating">★ 8.7/10</span>
+          <span>|</span>
+          <span id="heroYear">2026</span>
+          <span>|</span>
+          <span id="heroGenre">Action</span>
+          <span>|</span>
+          <span id="heroDuration">1h 52m</span>
+        </div>
+        <div class="hero-brand" id="heroVJ">MOVIE PULSE • VJ JUNIOR</div>
+        <div class="hero-btns">
+          <button class="btn-watch" onclick="watchHero()">▶ Watch Now</button>
+          <button class="btn-list" onclick="toggleHeroList()">+ My List</button>
+        </div>
+      </div>
+      <div class="hero-dots" id="heroDots"></div>
+    </div>
+
+    <div class="section" id="uploads">
+      <div class="section-head"><h2>🔔 New Uploads</h2><button class="see-more" onclick="switchView('movies')">View All</button></div>
+      <div class="box" id="uploadList"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Latest Movies on Movie Pulse</h2>
+        <button class="see-more" onclick="switchView('movies')">See More</button>
+      </div>
+      <div class="row-scroll" id="rowLatestMovies"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Latest Series</h2>
+        <button class="see-more" onclick="switchView('series')">See More</button>
+      </div>
+      <div class="row-scroll" id="rowLatestSeries"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>VJ Jingo</h2>
+        <button class="see-more" onclick="filterByVJ('VJ Jingo')">See More</button>
+      </div>
+      <div class="row-scroll" id="rowVjJingo"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Kids Zone</h2>
+        <button class="see-more" onclick="filterByGenre('Kids')">See More</button>
+      </div>
+      <div class="row-scroll" id="rowKids"></div>
+    </div>
+  </section>
+
+  <!-- MOVIES VIEW -->
+  <section class="view" id="view-movies">
+    <div class="section">
+      <div class="section-head">
+        <h2>🎬 All Movies</h2>
+        <button class="see-more" onclick="openAddModal()">+ Add Movie</button>
+      </div>
+      <div class="grid-3" id="gridAllMovies"></div>
+    </div>
+  </section>
+
+  <!-- SERIES VIEW -->
+  <section class="view" id="view-series">
+    <div class="section">
+      <div class="section-head">
+        <h2>📺 TV Series</h2>
+        <button class="see-more" onclick="openAddModal('Series')">+ Add Series</button>
+      </div>
+      <div class="grid-3" id="gridAllSeries"></div>
+    </div>
+  </section>
+
+  <!-- FILTER VIEW -->
+  <section class="view" id="view-filter">
+    <div class="filter-tabs">
+      <button class="filter-tab active" id="tab-vj" onclick="setFilterTab('vj')">VJ CATEGORY</button>
+      <button class="filter-tab" id="tab-genre" onclick="setFilterTab('genre')">GENRE</button>
+    </div>
+    <div style="padding:0 16px 12px;">
+      <input class="search-input" id="filterSearch" placeholder="Search VJ (e.g. Junior, Jingo, Emmy, Ice P...)" oninput="renderFilterTiles()" />
+    </div>
+    <div class="vj-grid" id="filterGrid"></div>
+    <div class="section" id="filterResultsWrap" style="display:none;margin-top:14px;">
+      <div class="section-head">
+        <h2 id="filterResultsTitle">Results</h2>
+        <button class="see-more" onclick="clearFilterResults()">Clear</button>
+      </div>
+      <div class="grid-3" id="filterResultsGrid"></div>
+    </div>
+  </section>
+
+  <!-- SIGN IN VIEW -->
+  <section class="view" id="view-signin">
+    <div class="auth-card">
+      <div class="auth-icon">🎞️</div>
+      <h2 style="font-size:22px;font-weight:900;">Sign In to Movie Pulse</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px;">Access your watchlist, resume progress, and your added movies.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="aIn" onclick="authMode(false)">Sign In</button>
+        <button class="auth-tab" id="aUp" onclick="authMode(true)">Register</button>
+      </div>
+      <button class="google" onclick="showToast('Google sign-in needs a server setup first')">Continue with Google</button>
+      <div class="reg" hidden>
+        <label class="field-label">USERNAME</label><input class="field-input" />
+        <label class="field-label">PHONE NUMBER</label><input class="field-input" type="tel" placeholder="+256 7XX XXXXXX" />
+      </div>
+      <label class="field-label">EMAIL ADDRESS</label>
+      <input class="field-input" id="email" type="email" placeholder="name@example.com" />
+      <label class="field-label">PASSWORD</label>
+      <input class="field-input pw" id="pw1" type="password" placeholder="••••••••" />
+      <div class="reg" hidden>
+        <label class="field-label">CONFIRM PASSWORD</label><input class="field-input pw" id="pw2" type="password" />
+        <label style="display:block;font-size:13px;margin:8px 0"><input type="checkbox" id="terms" /> I accept the Terms and Conditions</label>
+      </div>
+      <p style="font-size:12px;margin:8px 0;display:flex;justify-content:space-between">
+        <label><input type="checkbox" onchange="document.querySelectorAll('.pw').forEach(i=>i.type=this.checked?'text':'password')" /> Show password</label>
+        <a href="#" style="color:var(--red)" onclick="showToast('Password reset needs a server setup first');return false">Forgot password?</a>
+      </p>
+      <button class="btn-full-red" id="authBtn" onclick="submitAuth()">SIGN IN WITH EMAIL →</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-mylist">
+    <div class="section"><div class="section-head"><h2>My List</h2></div><div class="grid-3" id="myGrid"></div></div>
+  </section>
+  <section class="view" id="view-plans">
+    <div class="section"><div class="vip"><span class="tag">👑 MOVIE PULSE VIP PASS</span><h2>Unlock VJ Movies &amp; Series</h2><p>Pick a pass and pay with MTN or Airtel mobile money.</p></div>
+      <div class="plans" id="plans"></div>
+      <details class="box"><summary>Can I pay with mobile money?</summary><p>MTN and Airtel mobile money payments are coming soon.</p></details>
+      <details class="box"><summary>How do I subscribe?</summary><p>Create an account, then choose a plan above.</p></details>
+      <details class="box"><summary>Can I upgrade my plan any time?</summary><p>Yes, once subscriptions open.</p></details>
+      <details class="box"><summary>I'm not in Uganda. How do I subscribe?</summary><p>Contact us on WhatsApp.</p></details>
+    </div>
+  </section>
+
+  <div id="rate" hidden role="dialog" aria-label="Rate Movie Pulse Uganda">
+    <div class="rate-card">
+      <h3>Before you go, rate us</h3>
+      <div id="stars"></div>
+      <textarea id="comment" rows="3" maxlength="300" placeholder="Write a comment (optional)"></textarea>
+      <button class="btn-full-red" onclick="sendReview()">Send on WhatsApp</button>
+      <button id="skip" onclick="el('rate').hidden=true">Not now</button>
+      <div id="reviews"></div>
+    </div>
+  </div>
+
+  <footer class="page-foot">
+    <button onclick="openRate()">⭐ Rate &amp; Comment</button>
+    <b style="color:var(--text)">Movie Pulse Uganda</b>
+    <button onclick="showToast('About page coming soon')">About</button>
+    <button onclick="showToast('DMCA page coming soon')">DMCA</button>
+    <button onclick="showToast('Privacy Policy coming soon')">Privacy Policy</button>
+    <button onclick="showToast('Terms page coming soon')">Terms &amp; Conditions</button>
+    <p>© 2026 All Rights Reserved.</p>
+  </footer>
+  <a class="wa" id="wa" href="#" aria-label="WhatsApp">💬</a>
+
+  <section class="view" id="view-account">
+    <div class="ac" style="text-align:center">
+      <div class="avatar" id="acAvatar"></div><h2 id="acName"></h2>
+      <p>Free Account</p><p id="acEmail"></p><p id="acSince"></p>
+    </div>
+    <div class="ac">
+      <h3>👑 Membership Status</h3><span class="tag">UPGRADE NEEDED</span>
+      <p>Unlock Movie Pulse VIP. Choose a plan and pay with mobile money.</p>
+      <button class="btn-full-red" onclick="switchView('plans')">View Plans &amp; Pay with MoMo</button>
+    </div>
+    <div class="ac"><h3>🔖 My Saved List</h3><div class="grid-3" id="acList" style="padding:0"></div></div>
+    <div class="ac"><h3>✨ Support &amp; Information</h3>
+      <button class="ac-row" onclick="el('wa').click()">💬 Contact Support<small>WhatsApp 0742632575</small></button>
+      <button class="ac-row" onclick="el('acInfo').textContent='Movie Pulse Uganda: VJ translated movies and series.'">ℹ️ About Movie Pulse<small>Platform and features</small></button>
+      <button class="ac-row" onclick="el('acInfo').textContent='This demo keeps your name, email, saved list and ratings on this device only. Passwords are not saved.'">🛡️ Privacy Policy<small>Your data</small></button>
+      <p id="acInfo" style="margin-top:10px"></p>
+    </div>
+    <div class="ac"><h3>🔑 Security &amp; Password</h3>
+      <label class="field-label">NEW PASSWORD</label><input class="field-input" type="password" id="new1" />
+      <label class="field-label">CONFIRM NEW PASSWORD</label><input class="field-input" type="password" id="new2" />
+      <button class="ac-row" onclick="updatePw()">Update Password</button>
+    </div>
+    <button id="signOut" onclick="signOut()">⎋ Sign Out of Account</button>
+  </section>
+
+  <section class="view" id="view-detail">
+    <div id="dHero"><button class="round" onclick="switchView(backTo)" aria-label="Back">←</button><button class="round heart" onclick="toggleFav()" aria-label="Save">♡</button></div>
+    <div class="dt">
+      <h1 id="dTitle"></h1>
+      <p><span class="tag" id="dRating"></span> <span id="dInfo"></span></p>
+      <p><span class="chip" id="dGenre"></span> <span class="tag" id="dVj"></span></p>
+      <div class="dbtns"><button class="btn-full-red" onclick="playMovie(currentDetail)">▶ Play Now</button>
+        <button onclick="downloadMovie()" aria-label="Download">⬇</button>
+        <button class="heart" onclick="toggleFav()" aria-label="Save">♡</button></div>
+      <div class="ac" style="margin:16px 0"><h3>👑 VIP Subscription Required</h3><p>Free preview: 5 minutes. Plans from 600 UGX.</p>
+        <div class="dbtns"><button class="btn-full-red" onclick="switchView('plans')">GET VIP</button><button style="flex:1" onclick="el('wa').click()">💬 Contact Support</button></div></div>
+      <h3>Overview</h3><p id="dDesc"></p>
+    </div>
+  </section>
+
+  <!-- Floating Add Movie Button -->
+  <button class="fab-add" onclick="openAddModal()">➕ Add Movie</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-item active" id="bnav-home" onclick="switchView('home')"><span class="ico">🏠</span>Home</button>
+    <button class="bnav-item" id="bnav-movies" onclick="switchView('movies')"><span class="ico">🎞️</span>Movies</button>
+    <button class="bnav-item" id="bnav-series" onclick="switchView('series')"><span class="ico">📺</span>Series</button>
+    <button class="bnav-item" id="bnav-filter" onclick="switchView('filter')"><span class="ico">🎚️</span>Filter</button>
+    <button class="bnav-item" id="bnav-signin" onclick="switchView('signin')"><span class="ico">👤</span>Sign In</button>
+  </nav>
+
+  <!-- Add Movie Modal -->
+  <div class="modal-bg" id="addModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>➕ Add Your Own Movie / Series</span>
+        <button class="close-x" onclick="closeModal('addModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">MOVIE OR SERIES TITLE *</label>
+        <input class="field-input" id="addTitle" placeholder="e.g. Black Panther" />
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="field-label">TYPE</label>
+            <select class="field-select" id="addType">
+              <option value="Movie">Movie</option>
+              <option value="Series">Series</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">GENRE</label>
+            <select class="field-select" id="addGenre">
+              <option value="Action">Action</option>
+              <option value="Drama">Drama</option>
+              <option value="Comedy">Comedy</option>
+              <option value="Thriller">Thriller</option>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Kids">Kids</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div>
+            <label class="field-label">VJ NAME</label>
+            <input class="field-input" id="addVJ" value="VJ Junior" placeholder="VJ Junior" />
+          </div>
+          <div>
+            <label class="field-label">YEAR</label>
+            <input class="field-input" id="addYear" type="number" value="2026" />
+          </div>
+          <div>
+            <label class="field-label">RATING</label>
+            <input class="field-input" id="addRating" value="8.0" placeholder="8.0" />
+          </div>
+        </div>
+
+        <label class="field-label">DURATION (optional)</label>
+        <input class="field-input" id="addDuration" value="1h 45m" placeholder="e.g. 1h 45m" />
+
+        <label class="field-label">POSTER IMAGE URL (optional)</label>
+        <input class="field-input" id="addPoster" placeholder="https://... (leave blank for styled cover)" />
+
+        <label class="field-label">VIDEO LINK (MP4 or YouTube URL, optional)</label>
+        <input class="field-input" id="addVideo" placeholder="https://... or leave blank for demo player" />
+
+        <button class="btn-full-red" onclick="saveNewMovie()">SAVE TO MOVIE PULSE</button>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">
+          Movies you add are saved automatically in your browser.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Modal -->
+  <div class="modal-bg" id="playerModal">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-head">
+        <span id="playerTitle">Now Playing</span>
+        <button class="close-x" onclick="closeModal('playerModal')">&times;</button>
+      </div>
+      <div id="playerArea" style="background:#000;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px;"></div>
+      <div class="modal-body" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div id="playerMeta" style="font-size:13px;color:var(--gold);font-weight:700;"></div>
+          <div style="font-size:11px;color:var(--muted);">Movie Pulse Uganda — The Land of Movies</div>
+        </div>
+        <button class="btn-list" style="padding:8px 14px;font-size:12px;" onclick="deleteCurrentMovie()">🗑 Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_MOVIES = [
+      { id: 1, title: "Shadow Protocol", type: "Movie", genre: "Action", vj: "VJ Junior", year: 2026, rating: "8.7", duration: "1h 52m", color: "linear-gradient(155deg,#7f1d1d,#141418)", poster: "", video: "" },
+      { id: 2, title: "Kampala Nights", type: "Movie", genre: "Drama", vj: "VJ Jingo", year: 2026, rating: "8.4", duration: "1h 41m", color: "linear-gradient(155deg,#78350f,#121216)", poster: "", video: "" },
+      { id: 3, title: "The Blue Road", type: "Series", genre: "Thriller", vj: "VJ Ivo", year: 2025, rating: "7.9", duration: "S1 • 10 Eps", color: "linear-gradient(155deg,#1e3a8a,#111116)", poster: "", video: "" },
+      { id: 4, title: "Sins of the Father", type: "Series", genre: "Drama", vj: "VJ KS", year: 2026, rating: "8.2", duration: "S2 • 12 Eps", color: "linear-gradient(155deg,#831843,#101014)", poster: "", video: "" },
+      { id: 5, title: "Don't Say a Word", type: "Movie", genre: "Thriller", vj: "VJ Jingo", year: 2025, rating: "7.8", duration: "1h 53m", color: "linear-gradient(155deg,#1d4ed8,#09090d)", poster: "", video: "" },
+      { id: 6, title: "Storm Catcher", type: "Movie", genre: "Action", vj: "VJ Jingo", year: 2024, rating: "7.4", duration: "1h 35m", color: "linear-gradient(155deg,#991b1b,#0c0c10)", poster: "", video: "" },
+      { id: 7, title: "Jungle Heroes", type: "Movie", genre: "Kids", vj: "VJ Mosco", year: 2026, rating: "8.1", duration: "1h 22m", color: "linear-gradient(155deg,#047857,#0f172a)", poster: "", video: "" },
+      { id: 8, title: "Galaxy Pals", type: "Movie", genre: "Kids", vj: "VJ Emmy", year: 2025, rating: "7.6", duration: "1h 18m", color: "linear-gradient(155deg,#0369a1,#0b0b10)", poster: "", video: "" }
+    ];
+
+    const VJS = ["VJ 03", "VJ Aaron", "VJ Akaana", "VJ Arafa", "VJ Artik", "VJ Ashim", "VJ Emmy", "VJ Ice P", "VJ Ivo", "VJ Jingo", "VJ Junior", "VJ Mark", "VJ Mosco"];
+    const GENRES = ["Action", "Drama", "Comedy", "Thriller", "Sci-Fi", "Kids", "Horror", "Romance"];
+
+    let movies = JSON.parse(localStorage.getItem('mp_movies_v2') || 'null') || DEFAULT_MOVIES;
+    let myList = JSON.parse(localStorage.getItem('mp_list_v2') || '[]');
+    let heroIdx = 0;
+    let filterTab = 'vj';
+    let currentPlayingId = null;
+
+    function persist() {
+      localStorage.setItem('mp_movies_v2', JSON.stringify(movies));
+      localStorage.setItem('mp_list_v2', JSON.stringify(myList));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    function switchView(v) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+      const bn = document.getElementById('bnav-' + v);
+      if (bn) bn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (v === 'filter') renderFilterTiles();
+    }
+
+    function toggleSearch() {
+      const w = document.getElementById('searchWrap');
+      w.classList.toggle('open');
+      if (w.classList.contains('open')) document.getElementById('searchInput').focus();
+    }
+
+    function cardHTML(m) {
+      const bg = m.poster ? `url('${m.poster}')` : (m.color || 'linear-gradient(155deg,#2a2a35,#101014)');
+      return `
+        <div class="poster-card" onclick="openPlayer(${m.id})">
+          <div class="poster-img" style="background-image:${bg};background:${m.poster ? '' : bg};background-size:cover;background-position:center;">
+            <span class="badge-vj">${m.vj.replace(/^VJ\s+/i,'')}</span>
+            <span class="badge-rating">★ ${m.rating}</span>
+            ${m.type === 'Series' ? '<span class="badge-series">SERIES</span>' : ''}
+            ${m.poster ? '' : `<div class="poster-title-overlay">${m.title}</div>`}
+          </div>
+          <div class="card-title">${m.title}</div>
+          <div class="card-sub">${m.genre} • ${m.year}</div>
+        </div>
+      `;
+    }
+
+    function renderHero() {
+      const featured = movies.slice(0, 6);
+      if (!featured.length) return;
+      heroIdx = heroIdx % featured.length;
+      const m = featured[heroIdx];
+      document.getElementById('heroTitle').textContent = m.title;
+      document.getElementById('heroRating').textContent = `★ ${m.rating}/10`;
+      document.getElementById('heroYear').textContent = m.year;
+      document.getElementById('heroGenre').textContent = m.genre;
+      document.getElementById('heroDuration').textContent = m.duration || 'HD';
+      document.getElementById('heroVJ').textContent = `MOVIE PULSE • ${m.vj.toUpperCase()}`;
+      document.getElementById('heroBanner').style.backgroundImage = m.poster ? `url('${m.poster}')` : (m.color || 'linear-gradient(145deg,#5a0a0f,#08080a)');
+      document.getElementById('heroDots').innerHTML = featured.map((_, i) => `<span class="dot ${i===heroIdx?'active':''}" onclick="heroIdx=${i};renderHero()"></span>`).join('');
+    }
+
+    function watchHero() {
+      const featured = movies.slice(0, 6);
+      if (featured[heroIdx]) openPlayer(featured[heroIdx].id);
+    }
+    function toggleHeroList() {
+      const featured = movies.slice(0, 6);
+      const m = featured[heroIdx];
+      if (!m) return;
+      if (myList.includes(m.id)) {
+        myList = myList.filter(x => x !== m.id);
+        showToast('Removed from My List');
+      } else {
+        myList.push(m.id);
+        showToast(`Added "${m.title}" to My List`);
+      }
+      persist();
+    }
+
+    function renderAll() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = q ? movies.filter(m => `${m.title} ${m.genre} ${m.vj} ${m.type}`.toLowerCase().includes(q)) : movies;
+
+      renderHero();
+      document.getElementById('rowLatestMovies').innerHTML = filtered.filter(m => m.type === 'Movie').map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px;">No movies match.</p>';
+      document.getElementById('rowLatestSeries').innerHTML = filtered.filter(m => m.type === 'Series').map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px;">No series yet.</p>';
+      document.getElementById('rowVjJingo').innerHTML = filtered.filter(m => m.vj.toLowerCase().includes('jingo')).map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px;">No VJ Jingo titles yet.</p>';
+      document.getElementById('rowKids').innerHTML = filtered.filter(m => m.genre === 'Kids').map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px;">No Kids titles yet.</p>';
+
+      document.getElementById('gridAllMovies').innerHTML = filtered.filter(m => m.type === 'Movie').map(cardHTML).join('');
+      document.getElementById('gridAllSeries').innerHTML = filtered.filter(m => m.type === 'Series').map(cardHTML).join('');
+    }
+
+    function setFilterTab(t) {
+      filterTab = t;
+      document.getElementById('tab-vj').classList.toggle('active', t === 'vj');
+      document.getElementById('tab-genre').classList.toggle('active', t === 'genre');
+      document.getElementById('filterSearch').placeholder = t === 'vj' ? 'Search VJ (e.g. Junior, Jingo, Emmy...)' : 'Search Genre (e.g. Action, Drama...)';
+      renderFilterTiles();
+    }
+
+    function renderFilterTiles() {
+      const q = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+      const items = (filterTab === 'vj' ? VJS : GENRES).filter(x => x.toLowerCase().includes(q));
+      document.getElementById('filterGrid').innerHTML = items.map(item =>
+        `<button class="vj-tile" onclick="${filterTab==='vj' ? `filterByVJ('${item}')` : `filterByGenre('${item}')`}">${item.toUpperCase()}</button>`
+      ).join('');
+    }
+
+    function filterByVJ(vj) {
+      switchView('filter');
+      const res = movies.filter(m => m.vj.toLowerCase() === vj.toLowerCase());
+      document.getElementById('filterResultsWrap').style.display = 'block';
+      document.getElementById('filterResultsTitle').textContent = vj;
+      document.getElementById('filterResultsGrid').innerHTML = res.map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px;">No movies for this VJ yet — tap + Add Movie!</p>';
+    }
+
+    function filterByGenre(g) {
+      switchView('filter');
+      const res = movies.filter(m => m.genre.toLowerCase() === g.toLowerCase());
+      document.getElementById('filterResultsWrap').style.display = 'block';
+      document.getElementById('filterResultsTitle').textContent = g;
+      document.getElementById('filterResultsGrid').innerHTML = res.map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px;">No movies in this genre yet.</p>';
+    }
+
+    function clearFilterResults() {
+      document.getElementById('filterResultsWrap').style.display = 'none';
+    }
+
+    function openAddModal(defaultType) {
+      if (defaultType) document.getElementById('addType').value = defaultType;
+      document.getElementById('addModal').classList.add('open');
+    }
+
+    function saveNewMovie() {
+      const title = document.getElementById('addTitle').value.trim();
+      if (!title) { showToast('Please enter a movie title'); return; }
+      const newItem = {
+        id: Date.now(),
+        title,
+        type: document.getElementById('addType').value,
+        genre: document.getElementById('addGenre').value,
+        vj: document.getElementById('addVJ').value.trim() || 'VJ Junior',
+        year: Number(document.getElementById('addYear').value) || 2026,
+        rating: document.getElementById('addRating').value.trim() || '8.0',
+        duration: document.getElementById('addDuration').value.trim() || '1h 45m',
+        poster: document.getElementById('addPoster').value.trim(),
+        video: document.getElementById('addVideo').value.trim(),
+        color: 'linear-gradient(155deg,#7f1d1d,#111116)'
+      };
+      movies.unshift(newItem);
+      persist();
+      renderAll();
+      closeModal('addModal');
+      document.getElementById('addTitle').value = '';
+      document.getElementById('addPoster').value = '';
+      document.getElementById('addVideo').value = '';
+      showToast(`✅ "${title}" added to Movie Pulse!`);
+    }
+
+    function openPlayer(id) {
+      const m = movies.find(x => x.id === id);
+      if (!m) return;
+      currentPlayingId = id;
+      document.getElementById('playerTitle').textContent = m.title;
+      document.getElementById('playerMeta').textContent = `${m.vj} • ${m.genre} • ${m.year} • ★ ${m.rating}`;
+      const area = document.getElementById('playerArea');
+      if (m.video && (m.video.includes('youtube.com') || m.video.includes('youtu.be'))) {
+        const vidId = m.video.includes('youtu.be/') ? m.video.split('youtu.be/')[1].split('?')[0] : (new URL(m.video).searchParams.get('v') || '');
+        area.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${vidId}" frameborder="0" allowfullscreen></iframe>`;
+      } else if (m.video) {
+        area.innerHTML = `<video width="100%" height="100%" controls autoplay src="${m.video}"></video>`;
+      } else {
+        area.innerHTML = `<div><div style="font-size:48px;margin-bottom:8px;">🎬</div><div style="font-weight:800;font-size:16px;">${m.title}</div><div style="font-size:12px;color:#9a9aa6;margin-top:4px;">No video link added yet. Add an MP4 or YouTube URL when adding a movie to play it here!</div></div>`;
+      }
+      document.getElementById('playerModal').classList.add('open');
+    }
+
+    function deleteCurrentMovie() {
+      if (!currentPlayingId) return;
+      movies = movies.filter(x => x.id !== currentPlayingId);
+      persist();
+      renderAll();
+      closeModal('playerModal');
+      showToast('Deleted movie');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'playerModal') document.getElementById('playerArea').innerHTML = '';
+    }
+
+
+    // ===== Upgrade =====
+    const WHATSAPP = '256742632575';
+    function el(id){ return document.getElementById(id); }
+    function go(v){ toggleMenu(false); switchView(v); if(v==='mylist') renderExtras(); }
+    function renderExtras(){
+      el('uploadList').innerHTML = movies.slice(0,3).map(m=>`<button class="row" onclick="openPlayer(${m.id})"><b>New release: ${m.title}</b><br><small>Translated by ${m.vj}</small></button>`).join('');
+      el('myGrid').innerHTML = movies.filter(m=>myList.includes(m.id)).map(cardHTML).join('') || '<p style="color:var(--muted)">Tap "+ My List" on a movie to save it.</p>';
+    }
+    const baseRender = renderAll;
+    renderAll = function(){ baseRender(); renderExtras(); };
+    el('plans').innerHTML = ['600','4,000','15,000','180,000'].map(p=>`<button onclick="showToast('UGX ${p}: MTN and Airtel payments coming soon')">UGX ${p}</button>`).join('');
+    let registering = false;
+    function authMode(up){
+      registering = up;
+      document.querySelectorAll('.reg').forEach(d=>d.hidden=!up);
+      el('aIn').classList.toggle('active',!up); el('aUp').classList.toggle('active',up);
+      el('authBtn').textContent = up ? 'CREATE FREE ACCOUNT' : 'SIGN IN WITH EMAIL →';
+    }
+    function submitAuth(){
+      if(!el('email').value.includes('@') || !el('pw1').value) return showToast('Enter your email and password');
+      if(registering && el('pw1').value!==el('pw2').value) return showToast('Passwords do not match');
+      if(registering && !el('terms').checked) return showToast('Please accept the Terms');
+      showToast(registering ? 'Account created (demo only)' : 'Signed in (demo only)'); switchView('home');
+    }
+    el('wa').onclick = e => { e.preventDefault(); WHATSAPP ? window.open('https://wa.me/'+WHATSAPP) : showToast('WhatsApp number coming soon'); };
+    el('lights').innerHTML = '<i></i>'.repeat(14);
+    for(let i=0;i<14;i++){ const f=document.createElement('span'); f.className='flake'; f.textContent='❄';
+      f.style.cssText=`left:${Math.random()*97}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*12}s;font-size:${8+Math.random()*10}px`;
+      document.body.appendChild(f); }
+
+    function toggleMenu(open){
+      const on = el('menu').classList.toggle('open', open);
+      el('menuBtn').setAttribute('aria-expanded', on);
+    }
+    function toggleGenres(){
+      const on = el('genreList').classList.toggle('open');
+      el('genreSign').textContent = on ? '−' : '+';
+      el('genreBtn').setAttribute('aria-expanded', on);
+    }
+    function showGenre(g){
+      go('filter');
+      if (g === 'VJ Translated') {
+        filterByGenre(g);
+        el('filterResultsGrid').innerHTML = movies.filter(m => m.vj).map(cardHTML).join('');
+      } else filterByGenre(g);
+      setTimeout(() => { el('filterResultsWrap').style.scrollMarginTop = '80px'; el('filterResultsWrap').scrollIntoView(); }, 350);
+    }
+    ['Action','Comedy','Drama','Horror','Romance','Thriller','Animation','Ugandan','VJ Translated'].forEach(g => {
+      const b = document.createElement('button'); b.textContent = g;
+      b.onclick = () => showGenre(g);
+      el('genreList').appendChild(b);
+    });
+    ['Horror','Romance','Animation','Ugandan'].forEach(g => el('addGenre').add(new Option(g)));
+    GENRES.push('Animation','Ugandan');
+    document.addEventListener('click', e => { if (!e.target.closest('#menu,#menuBtn')) toggleMenu(false); });
+
+    // ===== Sign-up form =====
+    (() => {
+      const card = document.querySelector('#view-signin .auth-card');
+      const email = el('email'), emailLabel = email.previousElementSibling;
+      const phone = card.querySelector('input[type=tel]');
+      // order: username, email, phone
+      phone.previousElementSibling.before(emailLabel, email);
+      card.querySelector('.google').insertAdjacentHTML('afterend', '<div class="or">OR</div>');
+      const box = document.createElement('div'); box.className = 'phone';
+      phone.before(box); box.innerHTML = '<span>🇺🇬 +256</span>'; box.append(phone);
+      phone.placeholder = '712 345678'; phone.inputMode = 'numeric';
+      card.querySelectorAll('.pw').forEach(input => {
+        const wrap = document.createElement('div'); wrap.className = 'eye';
+        input.before(wrap);
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = '👁'; b.setAttribute('aria-label', 'Show password');
+        b.onclick = () => { input.type = input.type === 'password' ? 'text' : 'password'; b.classList.toggle('on'); };
+        wrap.append(input, b);
+      });
+      card.querySelector('input[onchange]').parentElement.style.visibility = 'hidden';
+      el('authBtn').insertAdjacentHTML('afterend', '<p class="swap" id="swap"></p>');
+    })();
+    const baseMode = authMode;
+    authMode = function(up){
+      baseMode(up);
+      const card = document.querySelector('#view-signin .auth-card');
+      card.classList.toggle('signup', up);
+      card.querySelector('h2').textContent = up ? 'Create a free account' : 'Sign In to Movie Pulse';
+      if (up) el('authBtn').textContent = 'Sign Up';
+      el('swap').innerHTML = up
+        ? 'Already have an account? <a href="#" onclick="authMode(false);return false">Sign in</a>'
+        : 'New here? <a href="#" onclick="authMode(true);return false">Create a free account</a>';
+    };
+    authMode(false);
+
+    // ===== Rating =====
+    let stars = 0, asked = false;
+    function saved(){ try { return JSON.parse(localStorage.getItem('mpu_reviews')) || []; } catch(e){ return []; } }
+    function openRate(){
+      asked = true; el('reviews').textContent = '';
+      saved().slice(-3).reverse().forEach(r => { const p = document.createElement('p'); p.textContent = '★'.repeat(r.stars) + ' ' + r.text; el('reviews').append(p); });
+      el('rate').hidden = false;
+    }
+    for (let n = 1; n <= 5; n++) {
+      const b = document.createElement('button'); b.textContent = '★'; b.setAttribute('aria-label', n + ' stars');
+      b.onclick = () => { stars = n; [...el('stars').children].forEach((c,i) => c.classList.toggle('on', i < n)); };
+      el('stars').append(b);
+    }
+    function sendReview(){
+      if (!stars) return showToast('Tap a star first');
+      const text = el('comment').value.trim();
+      try { localStorage.setItem('mpu_reviews', JSON.stringify([...saved(), {stars, text}])); } catch(e){}
+      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Movie Pulse rating: ' + stars + '/5. ' + text));
+      el('rate').hidden = true; el('comment').value = '';
+    }
+    // Ask once: on the phone's Back button, or when a desktop mouse leaves the page
+    document.addEventListener('click', () => history.pushState({mpu:1}, ''), {once:true});
+    window.addEventListener('popstate', () => { if (!asked && !saved().length) openRate(); else if (!el('rate').hidden) history.back(); });
+    document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0 && !asked && !saved().length) openRate(); });
+
+    // ===== Outline icons =====
+    const ic = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const ICON = {
+      search: ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>'),
+      bell: ic('<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>'),
+      user: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>'),
+      menu: ic('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+      home: ic('<path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/>'),
+      movies: ic('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5M8 12h8"/>'),
+      series: ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>'),
+      filter: ic('<path d="M4 6h10M18 6h2M14 4v4M4 12h2M10 12h10M10 10v4M4 18h10M18 18h2M14 16v4"/>')
+    };
+    const head = document.querySelectorAll('.header-actions .icon-action');
+    head[0].innerHTML = ICON.search;
+    head[1].innerHTML = ICON.bell + '<span class="notif-dot"></span>';
+    el('menuBtn').innerHTML = ICON.menu;
+    document.querySelector('.btn-signin').innerHTML = ICON.user + 'SIGN IN';
+    ['home','movies','series','filter','signin'].forEach(k => el('bnav-' + k).querySelector('.ico').innerHTML = ICON[k === 'signin' ? 'user' : k]);
+    el('wa').innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 21l1.6-5A9 9 0 1 1 8 19.4z"/><path d="M9 8c-1 4 3 8 7 7l.5-2-2.5-1-1 1c-1.500-.7-2.300-1.500-3-3l1-1-1-2z"/></svg>';
+
+    // ===== VJ Junior row =====
+    el('rowVjJingo').closest('.section').insertAdjacentHTML('afterend',
+      '<div class="section"><div class="section-head"><h2>VJ Junior</h2><button class="see-more" onclick="filterByVJ(\'VJ Junior\')">See More</button></div><div class="row-scroll" id="rowVjJunior"></div></div>');
+    const rowRender = renderAll;
+    renderAll = function(){
+      rowRender();
+      el('rowVjJunior').innerHTML = movies.filter(m => /junior/i.test(m.vj)).map(cardHTML).join('') || '<p style="color:var(--muted);font-size:13px">No VJ Junior titles yet.</p>';
+    };
+
+    // ===== Account (demo, this device only) =====
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('mpu_user')); } catch(e){}
+    function showAccountState(){
+      const tab = el('bnav-signin');
+      tab.lastChild.textContent = user ? 'Account' : 'Sign In';
+      document.querySelector('.btn-signin').lastChild.textContent = user ? 'ACCOUNT' : 'SIGN IN';
+      if (!user) return;
+      el('acName').textContent = user.name;
+      el('acAvatar').textContent = user.name.charAt(0).toUpperCase();
+      el('acEmail').textContent = user.email;
+      el('acSince').textContent = 'Member since ' + user.since + ' • Uganda';
+    }
+    const pageSwitch = switchView;
+    switchView = function(v){
+      if (v === 'signin' && user) v = 'account';
+      pageSwitch(v);
+      if (v === 'account') {
+        el('bnav-signin').classList.add('active');
+        el('acList').innerHTML = movies.filter(m => myList.includes(m.id)).map(cardHTML).join('') || '<p>No saved movies yet. Tap "+ My List" on a movie.</p>';
+      }
+    };
+    submitAuth = function(){
+      const email = el('email').value.trim();
+      if (!email.includes('@') || !el('pw1').value) return showToast('Enter your email and password');
+      if (registering && el('pw1').value !== el('pw2').value) return showToast('Passwords do not match');
+      if (registering && !el('terms').checked) return showToast('Please accept the Terms');
+      const typed = document.querySelector('#view-signin .reg input').value.trim();
+      user = { name: (registering && typed) || email.split('@')[0], email, since: new Date().getFullYear() };
+      try { localStorage.setItem('mpu_user', JSON.stringify(user)); } catch(e){}
+      el('pw1').value = el('pw2').value = '';
+      showAccountState(); switchView('account');
+    };
+    function updatePw(){
+      if (!el('new1').value || el('new1').value !== el('new2').value) return showToast('Passwords do not match');
+      el('new1').value = el('new2').value = '';
+      showToast('Demo only: password changes need Supabase');
+    }
+    function signOut(){
+      user = null;
+      try { localStorage.removeItem('mpu_user'); } catch(e){}
+      showAccountState(); switchView('home');
+    }
+    showAccountState();
+
+    // ===== Pass cards: edit names, days and prices here =====
+    const PASSES = [
+      ['Daily Pass', '1 Day', 1, '600'],
+      ['Weekly Pass', '7 Days', 7, '4,000'],
+      ['Monthly Plus', '1 Month', 30, '15,000'],
+      ['Platinum Pass', '1 Year', 365, '180,000']
+    ];
+    let chosen = 2;
+    function drawPasses(){
+      el('plans').innerHTML = PASSES.map(([n, t, d, p], i) => `
+        <button class="pass ${i === chosen ? 'on' : ''}" aria-pressed="${i === chosen}" onclick="chosen=${i};drawPasses()">
+          <span class="flag">${i === 2 ? 'MOST POPULAR' : t.toUpperCase()}</span><span class="dot"></span>
+          <b>${n}</b><span class="price">${p} UGX <small>/${t}</small></span>
+          <ul><li>Luganda VJ translated titles</li><li>Movies and series</li><li>${['3','10','80','1,000'][i]} downloads per pass (coming soon)</li><li>Full VIP access for ${d} day${d > 1 ? 's' : ''}</li></ul>
+        </button>`).join('') +
+        `<div class="chosen">Selected pass:<h3>${PASSES[chosen][0]} — <b>${PASSES[chosen][3]} UGX</b></h3>
+          <button class="btn-full-red" onclick="payPass()">PROCEED TO MOBILE MONEY →</button>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px">Opens WhatsApp to arrange your MTN or Airtel payment.</p></div>`;
+    }
+    function payPass(){
+      const [n, t, , p] = PASSES[chosen];
+      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(`I want the ${n} (${t}) for UGX ${p}.` + (user ? ' My email: ' + user.email : '')));
+    }
+    drawPasses();
+
+    // ===== Movie details page =====
+    let currentDetail = null, backTo = 'home', previewTimer;
+    const playMovieBase = openPlayer;
+    function paintHearts(){
+      document.querySelectorAll('#view-detail .heart').forEach(b => { const on = myList.includes(currentDetail); b.classList.toggle('on', on); b.textContent = on ? '♥' : '♡'; });
+    }
+    function toggleFav(){
+      myList = myList.includes(currentDetail) ? myList.filter(x => x !== currentDetail) : [...myList, currentDetail];
+      try { localStorage.setItem('mp_list_v2', JSON.stringify(myList)); } catch(e){}
+      paintHearts(); renderAll();
+    }
+    openPlayer = function(id){
+      const m = movies.find(x => x.id === id);
+      if (!m) return;
+      const from = document.querySelector('.view.active').id.replace('view-', '');
+      if (from !== 'detail') backTo = from;
+      currentDetail = id;
+      el('dHero').style.background = m.poster ? `center/cover url('${m.poster}')` : (m.color || '#1a1a20');
+      el('dTitle').textContent = m.title;
+      el('dRating').textContent = '★ ' + m.rating;
+      el('dInfo').textContent = m.year + ' • ' + (m.duration || '');
+      el('dGenre').textContent = m.genre;
+      el('dVj').textContent = m.vj;
+      el('dDesc').textContent = m.desc || `${m.title} is a ${m.genre} ${m.type.toLowerCase()} translated by ${m.vj}.`;
+      paintHearts(); switchView('detail');
+    };
+    function playMovie(id){
+      clearTimeout(previewTimer);
+      playMovieBase(id);
+      const stop = () => { el('playerArea').innerHTML = '<div style="padding:20px;text-align:center">Your 5-minute preview has ended. Subscribe to watch the full video.<br><button class="btn-full-red" onclick="closeModal(\'playerModal\');switchView(\'plans\')">GET VIP</button></div>'; };
+      const video = el('playerArea').querySelector('video');
+      if (video) video.ontimeupdate = () => { if (video.currentTime >= 300) { video.pause(); stop(); } };
+      else if (el('playerArea').querySelector('iframe')) previewTimer = setTimeout(() => { if (el('playerArea').querySelector('iframe')) stop(); }, 300000);
+    }
+
+    // ===== Downloads (3 a day on this device) =====
+    const DAILY_DOWNLOADS = 3;
+    function downloadMovie(){
+      const m = movies.find(x => x.id === currentDetail);
+      if (!user) { showToast('Sign in to download'); return switchView('signin'); }
+      if (!m.video) return showToast('No video file added for this title yet');
+      if (/youtube\.com|youtu\.be/.test(m.video)) return showToast('This title can only be watched online');
+      const today = new Date().toDateString();
+      let log = {};
+      try { log = JSON.parse(localStorage.getItem('mpu_downloads')) || {}; } catch(e){}
+      if (log.day !== today) log = { day: today, ids: [] };
+      if (!log.ids.includes(m.id)) {
+        if (log.ids.length >= DAILY_DOWNLOADS) return showToast('You have used your 3 downloads for today');
+        log.ids.push(m.id);
+        try { localStorage.setItem('mpu_downloads', JSON.stringify(log)); } catch(e){}
+      }
+      const a = document.createElement('a');
+      a.href = m.video.includes('.supabase.co/storage/') ? m.video + (m.video.includes('?') ? '&' : '?') + 'download=' : m.video;
+      a.download = m.title + '.mp4'; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('Starting download…');
+    }
+
+    // ===== Developer (testing only: real protection needs Supabase) =====
+    const DEV_EMAIL = 'kakoozasteve113@gmail.com';
+    const isDev = () => !!user && user.email.toLowerCase() === DEV_EMAIL;
+    const baseState = showAccountState;
+    showAccountState = function(){
+      baseState();
+      document.body.classList.toggle('dev', isDev());
+      if (isDev()) el('acName').textContent = user.name + ' (Developer)';
+    };
+    const baseAdd = openAddModal;
+    openAddModal = function(type){ isDev() ? baseAdd(type) : showToast('Developer only'); };
+    showAccountState();
+
+    renderAll();
+    setInterval(() => { heroIdx++; renderHero(); }, 6000);
+  </script>
+</body>
+</html>
