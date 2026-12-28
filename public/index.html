@@ -1535,5 +1535,96 @@
     renderAll();
     setInterval(() => { heroIdx++; renderHero(); }, 6000);
   </script>
+  <script>
+// ===== Supabase connection =====
+const SB_URL = 'https://rqxmfusaqcfcjvfwthkl.supabase.co';
+const SB_KEY = 'sb_publishable_HeCiGIhmzafXDOhV6mi-aA_HsdHW6fe';
+let session = null;
+try { session = JSON.parse(localStorage.getItem('mpu_session')); } catch(e){}
+
+async function sb(path, method = 'GET', body, token, extra = {}){
+  const res = await fetch(SB_URL + path, { method,
+    body: body ? JSON.stringify(body) : undefined,
+    headers: { apikey: SB_KEY, 'Content-Type': 'application/json',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}), ...extra } });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && (data.msg || data.error_description || data.message)) || 'Request failed');
+  return data;
+}
+function setSession(d){
+  session = d ? { access: d.access_token, refresh: d.refresh_token, expires: Date.now() + d.expires_in * 1000 } : null;
+  user = d ? { name: d.user.user_metadata.name || d.user.email.split('@')[0], email: d.user.email, since: new Date(d.user.created_at).getFullYear() } : null;
+  try {
+    if (d) {
+      localStorage.setItem('mpu_session', JSON.stringify(session));
+      localStorage.setItem('mpu_user', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('mpu_session');
+      localStorage.removeItem('mpu_user');
+    }
+  } catch(e){}
+  showAccountState();
+}
+async function freshToken(){
+  if (!session) throw new Error('Please sign in again');
+  if (Date.now() > session.expires - 60000)
+    setSession(await sb('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: session.refresh }));
+  return session.access;
+}
+submitAuth = async function(){
+  const email = el('email').value.trim(), password = el('pw1').value;
+  if (!email.includes('@') || !password) return showToast('Enter your email and password');
+  if (registering && password !== el('pw2').value) return showToast('Passwords do not match');
+  if (registering && !el('terms').checked) return showToast('Please accept the Terms');
+  try {
+    const name = document.querySelector('#view-signin .reg input').value.trim();
+    const d = registering
+      ? await sb('/auth/v1/signup', 'POST', { email, password, data: { name } })
+      : await sb('/auth/v1/token?grant_type=password', 'POST', { email, password });
+    el('pw1').value = el('pw2').value = '';
+    if (!d.access_token) { authMode(false); return showToast('Check your email to confirm, then sign in'); }
+    setSession(d); switchView('account');
+  } catch(e){ showToast(e.message); }
+};
+updatePw = async function(){
+  const p = el('new1').value;
+  if (!p || p !== el('new2').value) return showToast('Passwords do not match');
+  try {
+    await sb('/auth/v1/user', 'PUT', { password: p }, await freshToken());
+    el('new1').value = el('new2').value = '';
+    showToast('Password updated');
+  } catch(e){ showToast(e.message); }
+};
+signOut = function(){
+  if (session) sb('/auth/v1/logout?scope=local', 'POST', null, session.access).catch(() => {});
+  setSession(null); switchView('home');
+};
+async function loadMovies(){
+  try {
+    const rows = await sb('/rest/v1/movies?select=*&order=id.desc');
+    movies = rows.length ? rows : DEFAULT_MOVIES;
+    renderAll();
+  } catch(e){ showToast('Could not load the latest movies'); }
+}
+const addLocal = saveNewMovie;
+saveNewMovie = async function(){
+  if (!isDev()) return showToast('Developer only');
+  if (!el('addTitle').value.trim()) return showToast('Please enter a movie title');
+  let token;
+  try { token = await freshToken(); } catch(e){ return showToast(e.message); }
+  addLocal();
+  try {
+    await sb('/rest/v1/movies', 'POST', movies[0], token, { Prefer: 'return=minimal' });
+    showToast('Saved for everyone');
+  } catch(e){ showToast('Not saved online: ' + e.message); }
+  loadMovies();
+};
+document.querySelectorAll('.ac-row').forEach(b => {
+  if (b.textContent.includes('Privacy Policy'))
+    b.onclick = () => el('acInfo').textContent = 'Your email and password login are handled by Supabase. Your saved list and ratings stay on this device.';
+});
+if (!session) setSession(null);
+loadMovies();
+</script>
 </body>
 </html>
