@@ -1626,5 +1626,28 @@ document.querySelectorAll('.ac-row').forEach(b => {
 if (!session) setSession(null);
 loadMovies();
 </script>
+<script>
+{
+  const box = document.getElementById('email');
+  const label = box.previousElementSibling;
+  document.querySelector('#view-signin .reg').before(label, box);
+
+  document.querySelector('#view-signin .google').onclick = () => {
+    location.href = SB_URL + '/auth/v1/authorize?provider=google&redirect_to='
+      + encodeURIComponent(location.origin);
+  };
+
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('error_description')) showToast(h.get('error_description'));
+  if (h.get('access_token')) {
+    history.replaceState(null, '', location.pathname);
+    sb('/auth/v1/user', 'GET', null, h.get('access_token')).then(u => {
+      setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'),
+        expires_in: Number(h.get('expires_in')), user: u });
+      switchView('account');
+    }).catch(e => showToast(e.message));
+  }
+}
+</script>
 </body>
 </html>
