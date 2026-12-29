@@ -1678,5 +1678,37 @@ loadMovies();
   signOut = () => { out(); loadMovies(); };
 }
 </script>
+<script>
+{
+  const AIRTEL_CODE = '7365752';
+
+  // Change the "MTN or Airtel" wording
+  const note = () => {
+    const p = document.querySelector('#plans .chosen p');
+    if (p) p.textContent = 'Airtel Money only for now. MTN is coming soon.';
+  };
+  const draw = drawPasses;
+  drawPasses = () => { draw(); note(); };
+  note();
+  document.querySelector('.vip p').textContent = 'Pick a pass and pay with Airtel Money.';
+
+  payPass = () => {
+    if (!user) { showToast('Sign in first'); return switchView('signin'); }
+    const [name, period, , price] = PASSES[chosen];
+    const box = document.querySelector('#plans .chosen');
+    box.innerHTML = `<h3>Pay UGX ${price} with Airtel Money</h3>
+      <p>1. Dial *185*9#<br>2. Enter merchant code <b>${AIRTEL_CODE}</b><br>
+      3. Amount: ${price}<br>4. Enter your PIN</p>
+      <input class="field-input" id="txn" inputmode="numeric" placeholder="Transaction ID (TID) from your SMS">
+      <button class="btn-full-red">I HAVE PAID</button>`;
+    box.querySelector('button').onclick = () => {
+      const id = el('txn').value.trim();
+      if (!id) return showToast('Enter the transaction ID');
+      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(
+        `I paid UGX ${price} for the ${name} (${period}) by Airtel Money. TID: ${id}. Email: ${user.email}`));
+    };
+  };
+}
+</script>
 </body>
 </html>
