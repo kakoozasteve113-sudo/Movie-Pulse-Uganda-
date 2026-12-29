@@ -1649,5 +1649,33 @@ loadMovies();
   }
 }
 </script>
+  <script>
+{
+  const vipLink = async id => {
+    if (!session) return null;
+    const r = await sb('/rest/v1/movie_videos?select=url&movie_id=eq.' + id, 'GET', null, await freshToken());
+    return r.length ? r[0].url : null;
+  };
+  const preview = playMovie, download = downloadMovie, out = signOut;
+  playMovie = async id => {
+    const m = movies.find(x => x.id === id);
+    try {
+      const url = await vipLink(id);
+      if (url) { m.video = url; clearTimeout(previewTimer); return playMovieBase(id); }
+    } catch(e) { return showToast(e.message); }
+    if (m.video) return preview(id);
+    showToast('Subscribe to watch'); switchView('plans');
+  };
+  downloadMovie = async () => {
+    if (!session) return switchView('signin');
+    try {
+      const url = await vipLink(currentDetail);
+      if (!url) return switchView('plans');
+      movies.find(x => x.id === currentDetail).video = url; download();
+    } catch(e) { showToast(e.message); }
+  };
+  signOut = () => { out(); loadMovies(); };
+}
+</script>
 </body>
 </html>
