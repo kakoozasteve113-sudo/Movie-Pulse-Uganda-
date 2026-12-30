@@ -1854,5 +1854,45 @@ loadMovies();
   };
 }
 </script>
+  <script>
+{
+  el('addVideo').insertAdjacentHTML('afterend', `
+    <textarea class="field-input" id="addDesc" rows="4" placeholder="Movie description"></textarea>
+    <label style="display:block;margin:10px 0"><input type="checkbox" id="addFree"> Free for everyone</label>`);
+
+  const save = saveNewMovie;
+  saveNewMovie = async () => {
+    if (!el('addTitle').value.trim()) return showToast('Please enter a movie title');
+    const old = persist;
+    persist = () => {
+      movies[0].desc = el('addDesc').value.trim();
+      movies[0].is_free = el('addFree').checked;
+      persist = old; old();
+      el('addDesc').value = ''; el('addFree').checked = false;
+    };
+    try { await save(); } finally { persist = old; }
+  };
+
+  const open = openPlayer;
+  openPlayer = id => {
+    open(id);
+    const m = movies.find(x => x.id === id);
+    document.querySelector('#view-detail .ac').hidden = !!(m && m.is_free);
+  };
+
+  const play = playMovie;
+  playMovie = async id => {
+    const m = movies.find(x => x.id === id);
+    if (!m || !m.is_free) return play(id);
+    try {
+      const r = await sb('/rest/v1/movie_videos?select=url&movie_id=eq.' + id);
+      if (!r.length) return showToast('No video added for this movie yet');
+      m.video = r[0].url;
+      clearTimeout(previewTimer);
+      playMovieBase(id);
+    } catch(e) { showToast(e.message); }
+  };
+}
+</script>
 </body>
 </html>
