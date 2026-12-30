@@ -1710,5 +1710,149 @@ loadMovies();
   };
 }
 </script>
+  <style>
+#dHero{height:240px}#dPlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;width:64px;height:64px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:24px}
+#dDesc.short{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.link{background:none;border:0;color:var(--red);padding:6px 0}
+.dl{display:flex;gap:12px;margin:12px 16px;padding:12px;background:#0e0e11;border:1px solid var(--border);border-radius:14px}
+.dl img{width:70px;height:105px;object-fit:cover;border-radius:8px;background:#222}
+.dl div{flex:1;min-width:0}.dl small{display:block;color:var(--muted);margin:5px 0}.dl progress{width:100%;accent-color:var(--red)}
+.tabs{display:flex;margin:0 16px}.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px}.tabs .on{color:var(--red);border-color:var(--red)}
+</style>
+<script>
+{
+  const jobs = {};
+  let tab = 'progress', last = 0;
+  const size = b => b > 1e9 ? (b/1e9).toFixed(1)+' GB' : (b/1e6).toFixed(1)+' MB';
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } };
+  const keep = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const clean = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+  // Downloads page and tab
+  const page = document.createElement('section');
+  page.className = 'view'; page.id = 'view-downloads';
+  el('view-account').after(page);
+  const nav = document.createElement('button');
+  nav.className = 'bnav-item'; nav.id = 'bnav-downloads';
+  nav.innerHTML = '<span style="display:block;font-size:22px">⬇</span>Downloads';
+  el('bnav-signin').before(nav);
+  nav.onclick = () => { switchView('downloads'); draw(); };
+
+  async function draw() {
+    const s = await navigator.storage.estimate();
+    const all = tab === 'done' ? read('mpu_done', []) : Object.values(jobs).filter(j => (j.state === 'failed') === (tab === 'failed'));
+    page.innerHTML = `<div class="section-head"><h2>Download Manager</h2></div>
+      <div class="ac">Browser storage: ${size(s.usage)} used of ${size(s.quota)}<progress style="width:100%" value="${s.usage}" max="${s.quota}"></progress></div>
+      <div class="tabs">${[['progress','In Progress'],['done','Completed'],['failed','Failed']].map(([k,n]) => `<button class="${k===tab?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>` +
+      (all.map(j => {
+        const btn = (a, t) => `<button class="link" data-act="${a}" data-id="${j.id}">${t}</button> &nbsp; `;
+        return `<div class="dl"><img src="${clean(j.poster || '')}" alt=""><div><b>${clean(j.title)}</b>` +
+        (tab === 'done' ? `<small>${size(j.total)}</small>${btn('play','PLAY')}${btn('save','SAVE TO PHONE')}${btn('cancel','DELETE')}`
+        : `<small>${j.total ? Math.floor(j.got/j.total*100) : 0}% · ${size(j.got)} / ${size(j.total || 0)} · ${j.state === 'running' ? size(j.speed)+'/s' : j.state}</small>
+           <progress value="${j.got}" max="${j.total || 1}"></progress>
+           ${j.state === 'running' ? btn('pause','PAUSE') : btn('resume', j.state === 'failed' ? 'RETRY' : 'RESUME')}${btn('cancel','CANCEL')}`) + '</div></div>';
+      }).join('') || '<p style="text-align:center;color:var(--muted);padding:30px">Nothing here yet</p>');
+  }
+
+  async function run(j) {
+    j.state = 'running'; j.ctrl = new AbortController(); draw();
+    let w;
+    try {
+      const dir = await navigator.storage.getDirectory();
+      const fh = await dir.getFileHandle(j.id + '.mp4', { create: true });
+      const res = await fetch(j.url, { cache: 'no-store', signal: j.ctrl.signal, headers: j.got ? { Range: `bytes=${j.got}-` } : {} });
+      if (!res.ok) throw new Error('Download failed');
+      if (res.status !== 206) j.got = 0;
+      j.total = j.got + Number(res.headers.get('Content-Length'));
+      w = await fh.createWritable({ keepExistingData: j.got > 0 });
+      if (j.got) await w.seek(j.got);
+      const reader = res.body.getReader(), from = j.got, start = Date.now();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        await w.write(value);
+        j.got += value.length;
+        j.speed = (j.got - from) / ((Date.now() - start) / 1000 || 1);
+        if (Date.now() - last > 1000) { last = Date.now(); draw(); }
+      }
+      if (j.got < j.total) throw new Error('Incomplete');
+      await w.close(); w = null;
+      keep('mpu_done', [...read('mpu_done', []).filter(x => x.id !== j.id), { id: j.id, title: j.title, poster: j.poster, total: j.got }]);
+      delete jobs[j.id];
+      showToast('Download complete');
+    } catch(e) {
+      if (j.state === 'running') { j.state = 'failed'; showToast('Download stopped'); }
+    } finally {
+      if (w) await w.close().catch(() => {});
+      draw();
+    }
+  }
+
+  downloadMovie = async () => {
+    const m = movies.find(x => x.id === currentDetail);
+    if (!session) return switchView('signin');
+    if (!navigator.storage.getDirectory) return showToast('Please use an up-to-date Chrome');
+    try {
+      const token = await freshToken();
+      if (!isDev()) {
+        const pass = await sb('/rest/v1/subscriptions?select=email&expires_at=gt.' + new Date().toISOString(), 'GET', null, token);
+        if (!pass.length) return switchView('plans');
+      }
+      const r = await sb('/rest/v1/movie_videos?select=url&movie_id=eq.' + m.id, 'GET', null, token);
+      if (!r.length) return showToast('No video added yet');
+      if (!jobs[m.id] && !read('mpu_done', []).some(x => x.id === m.id)) {
+        const today = new Date().toDateString();
+        let log = read('mpu_downloads', {});
+        if (log.day !== today) log = { day: today, ids: [] };
+        if (!log.ids.includes(m.id)) {
+          if (log.ids.length >= 3) return showToast('You have used your 3 downloads for today');
+          log.ids.push(m.id); keep('mpu_downloads', log);
+        }
+        jobs[m.id] = { id: m.id, title: m.title, poster: m.poster, url: r[0].url, got: 0, total: 0 };
+        run(jobs[m.id]);
+      }
+      tab = jobs[m.id] ? 'progress' : 'done'; nav.click();
+    } catch(e) { showToast(e.message); }
+  };
+
+  page.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tab) { tab = b.dataset.tab; return draw(); }
+    const id = Number(b.dataset.id), j = jobs[id], act = b.dataset.act;
+    if (act === 'pause') { j.state = 'paused'; j.ctrl.abort(); return draw(); }
+    if (act === 'resume') return run(j);
+    const dir = await navigator.storage.getDirectory();
+    if (act === 'cancel') {
+      if (j) { j.state = 'cancelled'; j.ctrl.abort(); delete jobs[id]; }
+      keep('mpu_done', read('mpu_done', []).filter(x => x.id !== id));
+      setTimeout(async () => { await dir.removeEntry(id + '.mp4').catch(() => {}); draw(); }, 500);
+      return;
+    }
+    const url = URL.createObjectURL(await (await dir.getFileHandle(id + '.mp4')).getFile());
+    if (act === 'play') {
+      el('playerArea').innerHTML = `<video src="${url}" controls autoplay style="width:100%"></video>`;
+      el('playerModal').classList.add('open');
+    } else {
+      const a = document.createElement('a'); a.href = url;
+      a.download = read('mpu_done', []).find(x => x.id === id).title + '.mp4'; a.click();
+    }
+  };
+
+  // Movie page
+  el('dHero').insertAdjacentHTML('beforeend', '<button id="dPlay" aria-label="Play">▶</button>');
+  el('dPlay').onclick = () => playMovie(currentDetail);
+  document.querySelector('#view-detail .dbtns .btn-full-red').textContent = '▶ Watch Now';
+  el('dDesc').insertAdjacentHTML('afterend', '<button class="link" id="more">See more</button>');
+  el('more').onclick = () => el('more').textContent = el('dDesc').classList.toggle('short') ? 'See more' : 'See less';
+  document.querySelector('#view-detail .dt').insertAdjacentHTML('beforeend', '<div class="section-head" style="padding:0"><h2>Recommended</h2></div><div class="row-scroll" id="recs" style="padding:0"></div>');
+  const open = openPlayer;
+  openPlayer = id => {
+    open(id);
+    const m = movies.find(x => x.id === id); if (!m) return;
+    el('dDesc').classList.add('short'); el('more').textContent = 'See more';
+    el('recs').innerHTML = movies.filter(x => x.id !== id).sort((a, b) => (b.genre === m.genre) - (a.genre === m.genre)).slice(0, 8).map(cardHTML).join('');
+  };
+}
+</script>
 </body>
 </html>
