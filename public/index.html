@@ -1980,5 +1980,54 @@ body.on-detail header,body.on-detail #lights,body.on-detail .navbar,body.on-deta
   };
 }
 </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body.on-detail{font-family:Poppins,sans-serif}
+#view-detail .dt{padding:22px 20px 40px;box-shadow:0 -20px 40px #000}
+#view-detail h1{font-size:25px;font-weight:600}
+#view-detail .chip,#view-detail #dVj{border-radius:30px;padding:8px 18px;background:#171a24;border:1px solid #171a24;margin-right:8px}
+#view-detail #dVj{background:#22070a;border-color:var(--red)}
+#view-detail .dbtns{align-items:center;gap:14px;margin:18px 0}
+#view-detail .dbtns button{height:56px;min-width:56px;padding:0;border:0;background:#171a24;font-family:inherit}
+#view-detail .dbtns .btn-full-red{background:linear-gradient(135deg,#ff2b36,#c4060f);box-shadow:0 8px 22px rgba(229,9,20,.4);font-size:16px}
+#view-detail #dDesc{color:#b9bcc8;line-height:1.9;font-size:14px}
+.top{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+.top select{background:rgba(0,0,0,.7);color:#fff;border:1px solid #555;border-radius:20px;padding:7px 10px}
+#playerArea:fullscreen{width:100vw;height:100vh}
+</style>
+<script>
+{
+  document.querySelector('[aria-label="Download"]').innerHTML =
+    '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>';
+  const play = playMovie;
+  playMovie = async id => {
+    await play(id);
+    const area = el('playerArea'), v = area.querySelector('video'), c = area.querySelector('.ctl');
+    if (!v || !c || c.querySelector('.top')) return;
+    const base = v.getAttribute('src') || v.currentSrc;
+    c.insertAdjacentHTML('beforeend', `<div class="top">
+      <select aria-label="Quality"><option value="">High</option><option value="480p">480p</option><option value="360p">360p</option></select>
+      <select aria-label="Screen size"><option value="contain">Fit</option><option value="cover">Fill</option><option value="fill">Stretch</option></select></div>`);
+    const [quality, fit] = c.querySelectorAll('select');
+    fit.onchange = () => v.style.objectFit = fit.value;
+    const load = (url, time) => {
+      v.src = url;
+      v.addEventListener('loadedmetadata', () => { v.currentTime = time; v.play().catch(() => {}); }, { once: true });
+    };
+    quality.onchange = () => {
+      const time = v.currentTime;
+      v.onerror = () => { v.onerror = null; quality.value = ''; showToast('That quality is not available'); load(base, time); };
+      load(quality.value ? base.replace(/\.mp4(?=$|\?)/i, '-' + quality.value + '.mp4') : base, time);
+    };
+    c.querySelector('[data-f]').onclick = async e => {
+      e.stopPropagation();
+      if (document.fullscreenElement) return document.exitFullscreen();
+      if (!area.requestFullscreen) return v.webkitEnterFullscreen?.();
+      await area.requestFullscreen();
+      screen.orientation?.lock?.('landscape').catch(() => {});
+    };
+  };
+}
+</script>
 </body>
 </html>
