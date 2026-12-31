@@ -1894,5 +1894,91 @@ loadMovies();
   };
 }
 </script>
+  <style>
+body.on-detail header,body.on-detail #lights,body.on-detail .navbar,body.on-detail .fab-add,body.on-detail .wa,body.on-detail .page-foot,body.on-detail .flake,body.on-detail .menu{display:none!important}
+#view-detail .ac,#view-detail .dt h3,#dPlay,#dRating{display:none!important}
+#dHero{height:56vw;min-height:240px}
+#view-detail .dt{position:relative;z-index:3;margin-top:-18px;padding-top:20px;background:#000;border-radius:26px 26px 0 0}
+#view-detail .dbtns button{border-radius:40px}
+#dHero #playerArea{position:absolute;inset:0;z-index:4;background:#000;display:flex;align-items:center}
+#dHero #playerArea:empty{display:none}
+#playerArea video,#dHero #playerArea iframe{width:100%;height:100%;object-fit:contain}
+.ctl{position:absolute;inset:0}.ctl.off>*{display:none}
+.mid{position:absolute;top:38%;left:0;right:0;display:flex;justify-content:center;gap:36px}
+.mid button,.bar button{background:rgba(0,0,0,.5);border:0;color:#fff;border-radius:50%;width:52px;height:52px;font-size:16px}
+.bar{position:absolute;left:12px;right:12px;bottom:24px;display:flex;align-items:center;gap:8px;color:#fff;font-size:12px}
+.bar input{flex:1;min-width:0;accent-color:var(--red)}
+</style>
+<script>
+{
+  const area = el('playerArea'), home = area.parentElement, next = area.nextSibling;
+  el('bnav-home').parentElement.classList.add('navbar');
+  [...document.querySelectorAll('.view')].pop().after(document.querySelector('.page-foot'));
+
+  const go2 = switchView;
+  switchView = v => {
+    clearTimeout(previewTimer);
+    area.innerHTML = '';
+    home.insertBefore(area, next);
+    go2(v);
+    document.body.classList.toggle('on-detail', v === 'detail');
+  };
+
+  const clock = s => new Date((s || 0) * 1000).toISOString().slice(s >= 3600 ? 11 : 14, 19);
+  const play = playMovie;
+  playMovie = async id => {
+    await play(id);
+    if (!area.querySelector('video, iframe') || currentDetail !== id) return;
+    el('dHero').append(area);
+    area.closest('.modal-bg')?.classList.remove('open');
+    home.closest('.modal-bg')?.classList.remove('open');
+    window.scrollTo(0, 0);
+    const v = area.querySelector('video');
+    if (!v) return;
+    v.controls = false; v.playsInline = true;
+    area.insertAdjacentHTML('beforeend', `<div class="ctl">
+      <div class="mid"><button data-s="-10">↺10</button><button data-p>❚❚</button><button data-s="10">10↻</button></div>
+      <div class="bar"><span>00:00</span><input type="range" value="0" max="100"><span>00:00</span><button data-f>⛶</button></div></div>`);
+    const c = area.querySelector('.ctl'), r = c.querySelector('input'), t = c.querySelectorAll('.bar span');
+    v.addEventListener('timeupdate', () => {
+      r.value = v.currentTime / v.duration * 100 || 0;
+      t[0].textContent = clock(v.currentTime); t[1].textContent = clock(v.duration);
+    });
+    v.addEventListener('play', () => c.querySelector('[data-p]').textContent = '❚❚');
+    v.addEventListener('pause', () => c.querySelector('[data-p]').textContent = '▶');
+    r.oninput = () => v.currentTime = r.value / 100 * v.duration;
+    c.onclick = e => {
+      const b = e.target.closest('button');
+      if (b?.dataset.s) v.currentTime += Number(b.dataset.s);
+      else if (b && 'p' in b.dataset) v.paused ? v.play() : v.pause();
+      else if (b && 'f' in b.dataset) document.fullscreenElement ? document.exitFullscreen() : area.requestFullscreen();
+      else if (e.target === c || e.target.className === 'mid') c.classList.toggle('off');
+    };
+    v.play().catch(() => {});
+  };
+
+  // Delete button (developer only)
+  el('dDesc').parentElement.insertAdjacentHTML('beforeend', '<button id="del" class="btn-full-red">🗑 Delete this movie</button>');
+  el('del').onclick = async () => {
+    const m = movies.find(x => x.id === currentDetail);
+    if (!isDev() || !confirm('Delete "' + m.title + '"?')) return;
+    try {
+      const r = await sb('/rest/v1/movies?id=eq.' + m.id, 'DELETE', null, await freshToken(), { Prefer: 'return=representation' });
+      if (!r.length) return showToast('This sample movie is in the code, not the database');
+      movies = movies.filter(x => x.id !== m.id);
+      renderAll(); switchView('home'); loadMovies(); showToast('Movie deleted');
+    } catch(e) { showToast(e.message); }
+  };
+
+  const open = openPlayer;
+  openPlayer = id => {
+    open(id);
+    const m = movies.find(x => x.id === id); if (!m) return;
+    el('dInfo').textContent = `${m.year}  |  ★ ${m.rating}  |  🕓 ${m.duration || ''}`;
+    el('del').style.display = isDev() ? 'block' : 'none';
+    window.scrollTo(0, 0);
+  };
+}
+</script>
 </body>
 </html>
